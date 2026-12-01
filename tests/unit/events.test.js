@@ -214,3 +214,19 @@ test('first payment moves the next charge to a Monday; replays and renewals do n
   await processEvent(inv('invoice.paid', { invoiceId: 'in_next', created: '2030-11-11T12:00:00Z' }), s);
   assert.equal(updates.length, 1);
 });
+
+test('rows from the old webhook are adopted on replay: no duplicate error, week re-placed', async () => {
+  const db = await freshDb();
+  const ev = invoiceEvent('invoice.paid', { invoiceId: 'in_old', created: '2026-11-25T17:08:00Z' }); // Wed 11:08 AM renewal
+  // What the old webhook wrote: same event id, no invoice id, next week's Thursday.
+  await db.query(`INSERT INTO orders (stripe_event_id, stripe_subscription_id, loaves, fulfillment_type, order_type, delivery_method, fulfillment_date)
+    VALUES ($1, 'sub_A', 1, 'local', 'subscription', 'local_delivery', '2026-12-03')`, [ev.id]);
+  const r = await processEvent(ev, stripe);
+  assert.ok(!r?.error);
+  await processEvent(ev, stripe); // and again: still one row
+  const rows = await orders(db);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].stripe_invoice_id, 'in_old');
+  assert.equal(rows[0].billing_reason, 'subscription_cycle');
+  assert.equal(day(rows[0].fulfillment_date), '2026-11-26');
+});
