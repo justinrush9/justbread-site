@@ -215,6 +215,22 @@ test('first payment moves the next charge to a Monday; replays and renewals do n
   assert.equal(updates.length, 1);
 });
 
+test('a first payment from before go-live is never anchored to a Monday (Dec 14 switch, after notice)', async () => {
+  await freshDb();
+  const { invoiceEvent: inv } = require('../helpers/fixtures');
+  const updates = [];
+  const s = {
+    ...stripe,
+    subscriptions: {
+      retrieve: async () => ({ id: 'sub_A', status: 'active', latest_invoice: 'in_first', current_period_end: secs('2026-12-03T16:07:00Z'), items: { data: [] }, metadata: {} }),
+      update: async (subId, params) => { updates.push([subId, params]); return {}; },
+    },
+  };
+  // Thu Nov 19 2026 signup replayed by reconcile on Dec 1: must not touch Stripe.
+  await processEvent(inv('invoice.paid', { invoiceId: 'in_first', created: '2026-11-19T16:07:00Z', billingReason: 'subscription_create' }), s);
+  assert.equal(updates.length, 0);
+});
+
 test('rows from the old webhook are adopted on replay: no duplicate error, week re-placed', async () => {
   const db = await freshDb();
   const ev = invoiceEvent('invoice.paid', { invoiceId: 'in_old', created: '2026-11-25T17:08:00Z' }); // Wed 11:08 AM renewal

@@ -710,6 +710,11 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-01 (later): Bug fix. The first-payment Monday anchor (4a) now only
+  applies to subscriptions whose first payment came in on or after Dec 1.
+  Today's reconcile replayed two older first payments and moved their renewals
+  early (before the Dec 14 notice); both were put back on their original
+  charge dates. Existing subscribers move only at the Dec 14 switch.
 - 2026-12-01: Go-live Dec 1; Monday billing moves to Dec 14; Christmas week
   closed, New Year's week Wednesday; self-serve page queued (section 11).
 - 2026-11-09: Added 7f (move a week's delivery day; Thanksgiving delivers
