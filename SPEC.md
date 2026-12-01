@@ -85,7 +85,7 @@ These are decided. Everything else in this spec follows from them.
 | Stripe billing mode | Decided | Classic. The site's Stripe library pins an API version older than 2025-09-30, so API-created subscriptions are classic. Test clocks (rule 10) run in classic mode; changing modes or upgrading the Stripe library means re-running them |
 | Legacy $35/mo every-other-week subs moved to current prices | Partly done | Jessica and Toni still pending; see CLAUDE.md |
 
-**Go-live date:** a Monday Jay picks. Payments before it are not imported.
+**Go-live date:** Tuesday, December 1, 2026 (Jay, Dec 1). The first Sync from Stripe looks back 30 days so this week's renewals and orders are all present.
 
 **Acceptance:** from the go-live date on, every Stripe payment has an order
 row, and a manual "Sync from Stripe" adds nothing new (the webhook missed
@@ -589,12 +589,22 @@ change confirmation with the last delivery date.
 |---|---|---|---|
 | (none open) | | | |
 
-Pending Jay's action, not decisions: go-live date (section 3), the
-subscriber notice email and switchover dates (4a), the Stripe retry setting
-(section 3).
+Decided Dec 1 2026:
+- Go-live: Tue Dec 1.
+- Monday billing switch (4a): **Mon Dec 14**. Subscriber notice goes out
+  about Dec 7. Alexandria's subscription is flexible billing mode: run it
+  on test clocks before moving it.
+- Holiday weeks (7f): **Christmas week (Thu Dec 24) closed**, no bread and
+  no charges for anyone that week (pause every subscription through that
+  week, via the notice's pause option). **New Year's week delivers Wed
+  Dec 30** (one day early; shipped arrives Thu Dec 31).
 
 ## 11. Later (not in this phase)
 
+- **Customer self-serve on /manage** (Jay did not answer on Dec 1; assumed
+  yes, after go-live): email sign-in link, then skip next delivery, skip
+  until a date, pause, resume; card and cancel stay in Stripe's portal.
+  Loaf count and frequency changes stay out (outside rule 9).
 - Day-before delivery reminder email (not in 9d; revisit once 9d is live)
 - Customer-facing view in `/manage`: next delivery and next charge date
 - Calendar feed (.ics) of delivery days for Jay's own calendar
@@ -700,6 +710,8 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-01: Go-live Dec 1; Monday billing moves to Dec 14; Christmas week
+  closed, New Year's week Wednesday; self-serve page queued (section 11).
 - 2026-11-09: Added 7f (move a week's delivery day; Thanksgiving delivers
   Wednesday Nov 25) and 9e (how did you hear about us, first-time customers,
   Jay's choices), per Jay.
