@@ -215,6 +215,29 @@ test('first payment moves the next charge to a Monday; replays and renewals do n
   assert.equal(updates.length, 1);
 });
 
+test('legacy ECB subscription is a pickup at Energy City Brewing, not shipped; saved orders are corrected', async () => {
+  const db = await freshDb();
+  const { invoiceEvent: inv, subscriptionEvent: subEv } = require('../helpers/fixtures');
+  const ecb = [{ price: { id: 'price_1RksNMJVnPyvSLMUp3FRA3pF', recurring: { interval: 'week', interval_count: 1 } }, quantity: 1 }];
+
+  // An order saved by the old classification: shipped.
+  const ev = inv('invoice.paid', { invoiceId: 'in_ecb', created: '2026-12-02T17:00:00Z', amount: 1000 });
+  ev.data.object.lines = { data: ecb };
+  ev.data.object.subscription_details = { metadata: {} };
+  await processEvent(ev, stripe);
+  let rows = await orders(db);
+  assert.equal(rows[0].delivery_method, 'pickup');
+  assert.match(rows[0].pickup_location, /Energy City Brewing/);
+
+  // Simulate a row saved before the fix, then a subscription refresh repairs it.
+  await db.query(`UPDATE orders SET delivery_method = 'shipped', pickup_location = NULL`);
+  const se = subEv('customer.subscription.updated', { created: '2026-12-03T17:00:00Z', sub: { items: { data: ecb }, metadata: {} } });
+  await processEvent(se, stripe);
+  rows = await orders(db);
+  assert.equal(rows[0].delivery_method, 'pickup');
+  assert.equal(rows[0].shipping_address, null);
+});
+
 test('a first payment from before go-live is never anchored to a Monday (Dec 14 switch, after notice)', async () => {
   await freshDb();
   const { invoiceEvent: inv } = require('../helpers/fixtures');

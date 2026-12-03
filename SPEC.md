@@ -710,6 +710,12 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-03: Bug fix. Legacy "ECB - Weekly" and "ECB - Every-Other-Week"
+  subscriptions ($10 a loaf, no delivery fee) are pickups at Energy City
+  Brewing, not shipped. They carry no delivery code in metadata, so they were
+  classified as shipped. The two prices now map to the ECB pickup point, and
+  orders already saved as shipped are corrected whenever the subscription is
+  re-read (sync or daily refresh).
 - 2026-12-01 (later): Bug fix. The first-payment Monday anchor (4a) now only
   applies to subscriptions whose first payment came in on or after Dec 1.
   Today's reconcile replayed two older first payments and moved their renewals
