@@ -166,6 +166,7 @@
       }, d.customer_emails_enabled ? 'Turn off' : 'Turn on'))));
 
     out.push(el('h3', {}, 'Drafts to approve'));
+    out.push(el('p', { class: 'muted' }, 'Anything in [brackets] is filled in with the customer\'s real name, dates and pickup spot. The word loaf or loaves matches their order (1 loaf, 2 loaves).'));
     for (const p of d.previews) {
       const box = el('div', { class: 'mail' }, el('div', { class: 'subj' }, p.subject));
       box.insertAdjacentHTML('beforeend', p.html);
