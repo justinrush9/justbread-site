@@ -226,18 +226,18 @@
     }
     if (!current.entries.length) nodes.push(el('p', { class: 'empty' }, 'Nothing on this week yet.'));
 
+    // One list in driving order: houses and pickup points are the same drive.
     const groups = [
-      ['local_delivery', 'Local delivery'],
-      ['pickup', 'Pickup'],
-      ['shipping', 'Shipped'],
+      [['local_delivery', 'pickup'], 'Deliveries (in route order)'],
+      [['shipping'], 'Shipped'],
     ];
-    for (const [kind, title] of groups) {
-      const stops = current.stops.filter((x) => x.kind === kind);
-      const skippedOnly = current.entries.filter((e) => e.skipped && (kind === 'shipping' ? e.delivery_method === 'shipped' : e.delivery_method === kind) && !current.stops.some((x) => x.stop_key === e.stop_key));
+    for (const [kinds, title] of groups) {
+      const stops = current.stops.filter((x) => kinds.includes(x.kind));
+      const skippedOnly = current.entries.filter((e) => e.skipped && kinds.includes(e.delivery_method === 'shipped' ? 'shipping' : e.delivery_method) && !current.stops.some((x) => x.stop_key === e.stop_key));
       if (!stops.length && !skippedOnly.length) continue;
       const loaves = stops.reduce((a, x) => a + x.loaves, 0);
       nodes.push(el('h2', {}, title, el('span', {}, `${loaves} loaves · ${stops.length} stop${stops.length === 1 ? '' : 's'}`)));
-      if (kind === 'local_delivery') nodes.push(el('a', { class: 'btn primary', href: '/admin/route/', style: 'width:100%;margin-bottom:10px' }, '🧭 Start route'));
+      if (kinds.includes('local_delivery')) nodes.push(el('a', { class: 'btn primary', href: '/admin/route/', style: 'width:100%;margin-bottom:10px' }, '🧭 Start route'));
       for (const stop of stops) nodes.push(renderStop(stop));
       if (skippedOnly.length) nodes.push(el('div', { class: 'stop' }, ...skippedOnly.map((e) => renderEntry(e, false))));
     }
@@ -258,7 +258,7 @@
     const title = stop.kind === 'local_delivery' ? names : stop.label;
     const sub = stop.kind === 'local_delivery'
       ? `${stop.loaves} ${stop.loaves === 1 ? 'loaf' : 'loaves'}`
-      : `${stop.loaves} loaves · ${stop.order_count} order${stop.order_count === 1 ? '' : 's'}`;
+      : `Pickup point · ${stop.loaves} ${stop.loaves === 1 ? 'loaf' : 'loaves'} · ${stop.order_count} order${stop.order_count === 1 ? '' : 's'}`;
     return el('div', { class: `stop${done ? ' done' : ''}` },
       el('div', { class: 'stop-head' },
         el('div', { class: 'stop-title' }, el('b', {}, title), el('small', {}, sub), stop.handed_off_at && !done ? el('div', { style: 'color:var(--yellow);font-weight:700;font-size:14px' }, '🤝 With helper') : null),
