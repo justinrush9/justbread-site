@@ -710,6 +710,11 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-04: Bug fix. The Monday anchor (4a) now runs once per first invoice
+  (marked on the subscription as `anchored_invoice`). The daily reconcile
+  re-reads $0 first invoices, which never become order rows, and was putting a
+  hand-made replacement subscription's first charge back on Dec 14 after it
+  had been set to Dec 2.
 - 2026-12-03: Bug fix. Legacy "ECB - Weekly" and "ECB - Every-Other-Week"
   subscriptions ($10 a loaf, no delivery fee) are pickups at Energy City
   Brewing, not shipped. They carry no delivery code in metadata, so they were

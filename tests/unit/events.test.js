@@ -238,6 +238,21 @@ test('legacy ECB subscription is a pickup at Energy City Brewing, not shipped; s
   assert.equal(rows[0].shipping_address, null);
 });
 
+test('the Monday anchor runs once per first invoice: a replay never undoes a date changed on purpose', async () => {
+  await freshDb();
+  const { invoiceEvent: inv } = require('../helpers/fixtures');
+  const updates = [];
+  const s = {
+    ...stripe,
+    subscriptions: {
+      retrieve: async () => ({ id: 'sub_A', status: 'trialing', latest_invoice: 'in_first', trial_end: secs('2030-11-05T12:00:00Z'), current_period_end: secs('2030-11-05T12:00:00Z'), items: { data: [] }, metadata: { anchored_invoice: 'in_first' } }),
+      update: async (subId, params) => { updates.push([subId, params]); return {}; },
+    },
+  };
+  await processEvent(inv('invoice.paid', { invoiceId: 'in_first', created: '2030-11-04T15:00:00Z', billingReason: 'subscription_create' }), s);
+  assert.equal(updates.length, 0);
+});
+
 test('a first payment from before go-live is never anchored to a Monday (Dec 14 switch, after notice)', async () => {
   await freshDb();
   const { invoiceEvent: inv } = require('../helpers/fixtures');
