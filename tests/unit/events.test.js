@@ -288,3 +288,12 @@ test('rows from the old webhook are adopted on replay: no duplicate error, week 
   assert.equal(rows[0].billing_reason, 'subscription_cycle');
   assert.equal(day(rows[0].fulfillment_date), '2026-11-26');
 });
+
+test('pickup points get a built-in street address for the route; a saved one overrides it', () => {
+  const { pickupAddressMap } = require('../../lib/deliveryCodes');
+  let m = pickupAddressMap({});
+  assert.match(m['Fine Line — St. Charles'], /Bolcum Rd/);
+  assert.match(m['Rush Group Detailing — St. Charles'], /17th St/);
+  m = pickupAddressMap({ 'Fine Line — St. Charles': 'custom' });
+  assert.equal(m['Fine Line — St. Charles'], 'custom');
+});
