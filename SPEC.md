@@ -710,6 +710,9 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-04: Refund and declined-payment alerts now say "for Wed, Nov 25"
+  (the real delivery day, honoring holiday moves) instead of "Thursday Thu,
+  Nov 26".
 - 2026-12-04: Route screen: "Hand off / Nav / Delivered" labels over the three
   stop buttons; buttons are a fixed width so labels line up on phone and
   desktop, including rows with a helper or already delivered.
