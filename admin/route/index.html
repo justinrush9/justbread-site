@@ -46,6 +46,12 @@
     .stop .info small { color: #e6e6e6; font-weight: 700; font-size: 15px; }
     .qty { color: #e6e6e6; font-weight: 700; font-size: 18px; }
     input.addr { width: 100%; background: var(--near); border: 1.5px solid var(--border); border-radius: 8px; padding: 12px; min-height: 48px; margin-top: 8px; }
+    .stop .btn, .stop .ph { flex: 0 0 50px; width: 50px; padding: 0; }
+    .stop .ph { min-height: 48px; }
+    .cols { display: flex; align-items: flex-end; gap: 10px; justify-content: space-between; margin: 20px 0 8px; }
+    .cols h3 { margin: 0; }
+    .cols .labels { display: flex; gap: 10px; padding-right: 13px; }
+    .cols .labels span { width: 50px; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #e6e6e6; }
     h3 { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--yellow); margin: 20px 0 8px; }
   </style>
 </head>
@@ -196,7 +202,8 @@
     if (nextIdx >= 0 && ordered.some((s) => s.delivered_at || s.handed_off_at)) {
       out.push(el('div', { class: 'row', style: 'margin-top:0' }, el('button', { class: 'btn', onclick: replan }, '📍 Re-plan from here')));
     }
-    out.push(el('h3', {}, 'All stops'));
+    out.push(el('div', { class: 'cols' }, el('h3', {}, 'All stops'),
+      el('div', { class: 'labels', 'aria-hidden': 'true' }, el('span', {}, 'Hand off'), el('span', {}, 'Nav'), el('span', {}, 'Delivered'))));
     out.push(el('ol', {}, ordered.map((s, i) => {
       const helper = s.handed_off_at && !s.delivered_at;
       return el('li', { class: `stop${s.delivered_at ? ' done' : ''}${helper ? ' helper' : ''}${i === nextIdx ? ' next' : ''}` },
@@ -204,8 +211,8 @@
         el('div', { class: 'info' }, el('b', {}, s.title),
           el('small', {}, `${s.loaves} loa${s.loaves === 1 ? 'f' : 'ves'}${s.kind === 'pickup' ? ' · pickup' : ''}`),
           helper ? el('div', { class: 'helper-tag' }, 'With helper') : null),
-        s.delivered_at ? null : el('button', { class: 'btn', onclick: () => handoff(s, !s.handed_off_at), 'aria-label': helper ? 'Take back from helper' : 'Hand off to helper' }, helper ? 'Undo' : '🤝'),
-        helper ? null : el('a', { class: 'btn', href: navUrl(s.query), 'aria-label': 'Navigate' }, '🧭'),
+        s.delivered_at ? el('span', { class: 'ph' }) : el('button', { class: 'btn', onclick: () => handoff(s, !s.handed_off_at), 'aria-label': helper ? 'Take back from helper' : 'Hand off to helper' }, helper ? 'Undo' : '🤝'),
+        helper ? el('span', { class: 'ph' }) : el('a', { class: 'btn', href: navUrl(s.query), 'aria-label': 'Navigate' }, '🧭'),
         el('button', { class: 'btn', onclick: () => toggle(s), 'aria-label': s.delivered_at ? 'Undo delivered' : 'Mark delivered' }, s.delivered_at ? '↺' : '✓'));
     })));
     out.push(el('p', { class: 'muted', style: 'font-size:13px;margin-top:4px' }, '🤝 hands a stop to a helper: it leaves your route and no email goes out. Tick ✓ when they confirm it is delivered.'));

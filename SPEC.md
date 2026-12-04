@@ -710,6 +710,9 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-04: Route screen: "Hand off / Nav / Delivered" labels over the three
+  stop buttons; buttons are a fixed width so labels line up on phone and
+  desktop, including rows with a helper or already delivered.
 - 2026-12-04: Bake sheet shows local delivery and pickup points as one
   "Deliveries" list, in route order once the route is optimized (houses first,
   then pickup points, before that). Shipped stays separate. Pickup stops are
