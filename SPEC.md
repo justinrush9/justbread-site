@@ -714,7 +714,7 @@ the app's own 150/day cap and the monthly usage line.
   nothing about where the customer picks up (Matthew Gacon is Rush Group
   Detailing, Danielle Dambrose is Fine Line), so the drop point for those
   subscriptions comes from `delivery_code` metadata on the subscription, set
-  by Jay's request. New delivery code FINELINE. Saved orders are corrected
+  by Jay's request. New delivery code FINELINE (Fine Line — St. Charles). Saved orders are corrected
   when the subscription is re-read.
 - 2026-12-04: Bug fix. The Monday anchor (4a) now runs once per first invoice
   (marked on the subscription as `anchored_invoice`). The daily reconcile

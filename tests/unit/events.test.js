@@ -239,7 +239,7 @@ test('a legacy $10 subscription with a delivery_code is a pickup at that drop po
   // A new code later moves it again.
   await processEvent(subEv('customer.subscription.updated', { created: '2030-12-04T17:00:00Z', sub: { items: { data: old }, metadata: { delivery_code: 'FINELINE' } } }), stripe);
   rows = await orders(db);
-  assert.equal(rows[0].pickup_location, 'Fine Line');
+  assert.equal(rows[0].pickup_location, 'Fine Line — St. Charles');
 });
 
 test('the Monday anchor runs once per first invoice: a replay never undoes a date changed on purpose', async () => {
