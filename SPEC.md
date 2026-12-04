@@ -710,6 +710,12 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-04: Corrected the Dec 3 ECB fix. The old "ECB - Weekly" price says
+  nothing about where the customer picks up (Matthew Gacon is Rush Group
+  Detailing, Danielle Dambrose is Fine Line), so the drop point for those
+  subscriptions comes from `delivery_code` metadata on the subscription, set
+  by Jay's request. New delivery code FINELINE. Saved orders are corrected
+  when the subscription is re-read.
 - 2026-12-04: Bug fix. The Monday anchor (4a) now runs once per first invoice
   (marked on the subscription as `anchored_invoice`). The daily reconcile
   re-reads $0 first invoices, which never become order rows, and was putting a

@@ -215,27 +215,31 @@ test('first payment moves the next charge to a Monday; replays and renewals do n
   assert.equal(updates.length, 1);
 });
 
-test('legacy ECB subscription is a pickup at Energy City Brewing, not shipped; saved orders are corrected', async () => {
+test('a legacy $10 subscription with a delivery_code is a pickup at that drop point; saved orders are corrected', async () => {
   const db = await freshDb();
   const { invoiceEvent: inv, subscriptionEvent: subEv } = require('../helpers/fixtures');
-  const ecb = [{ price: { id: 'price_1RksNMJVnPyvSLMUp3FRA3pF', recurring: { interval: 'week', interval_count: 1 } }, quantity: 1 }];
+  const old = [{ price: { id: 'price_1RksNMJVnPyvSLMUp3FRA3pF', recurring: { interval: 'week', interval_count: 1 } }, quantity: 1 }];
 
-  // An order saved by the old classification: shipped.
-  const ev = inv('invoice.paid', { invoiceId: 'in_ecb', created: '2026-12-02T17:00:00Z', amount: 1000 });
-  ev.data.object.lines = { data: ecb };
+  // No code on the subscription: nothing says pickup, so it is shipped.
+  const ev = inv('invoice.paid', { invoiceId: 'in_old', created: '2030-12-02T17:00:00Z', amount: 1000 });
+  ev.data.object.lines = { data: old };
   ev.data.object.subscription_details = { metadata: {} };
   await processEvent(ev, stripe);
   let rows = await orders(db);
-  assert.equal(rows[0].delivery_method, 'pickup');
-  assert.match(rows[0].pickup_location, /Energy City Brewing/);
+  assert.equal(rows[0].delivery_method, 'shipped');
 
-  // Simulate a row saved before the fix, then a subscription refresh repairs it.
-  await db.query(`UPDATE orders SET delivery_method = 'shipped', pickup_location = NULL`);
-  const se = subEv('customer.subscription.updated', { created: '2026-12-03T17:00:00Z', sub: { items: { data: ecb }, metadata: {} } });
+  // Jay sets delivery_code = RGD on the subscription; the next read corrects the saved order.
+  const se = subEv('customer.subscription.updated', { created: '2030-12-03T17:00:00Z', sub: { items: { data: old }, metadata: { delivery_code: 'RGD' } } });
   await processEvent(se, stripe);
   rows = await orders(db);
   assert.equal(rows[0].delivery_method, 'pickup');
+  assert.match(rows[0].pickup_location, /Rush Group Detailing/);
   assert.equal(rows[0].shipping_address, null);
+
+  // A new code later moves it again.
+  await processEvent(subEv('customer.subscription.updated', { created: '2030-12-04T17:00:00Z', sub: { items: { data: old }, metadata: { delivery_code: 'FINELINE' } } }), stripe);
+  rows = await orders(db);
+  assert.equal(rows[0].pickup_location, 'Fine Line');
 });
 
 test('the Monday anchor runs once per first invoice: a replay never undoes a date changed on purpose', async () => {
