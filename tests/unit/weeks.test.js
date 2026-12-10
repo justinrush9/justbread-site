@@ -124,7 +124,7 @@ test('notice recipients include standing orders with an email, deduped, not paus
   assert.equal(list[0].stripe_subscription_id, null);
 });
 
-test('notice email: generic greeting, named greeting, bullets and line breaks render', async () => {
+test('notice email: first-name greeting (fallback when no name), bullets and line breaks render'.slice(0,0) + 'notice email: named greeting, fallback greeting, bullets and line breaks render', async () => {
   const tpl = require('../../lib/emailTemplates');
   const body = '1. Holiday schedule\nI will be away.\n- Dec 17: last delivery\n- Dec 24: none\n\nQuestions? Reply.';
   const g = tpl.broadcast('S', body, null);
