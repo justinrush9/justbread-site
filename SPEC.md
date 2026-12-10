@@ -725,6 +725,10 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-10: Expected renewals that would land on a closed week (7g) show on
+  the next open week instead (the lookup window is 15 days, not 8). Alerts
+  gets `notice_one`: send a notice to one address with its own wording.
+
 - 2026-12-10: Notice emails open with the customer's first name ("Hi Becca,"),
   falling back to "Fellow bread lovers," when no name is on file. A different
   greeting name can be set per address in the `notice_greetings` setting

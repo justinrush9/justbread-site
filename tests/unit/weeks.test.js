@@ -133,3 +133,15 @@ test('notice email: first-name greeting (fallback when no name), bullets and lin
   assert.match(g.html, /<ul[^>]*><li>Dec 17: last delivery<\/li><li>Dec 24: none<\/li><\/ul>/);
   assert.match(tpl.broadcast('S', body, 'Becca Mendel').text, /^Hi Becca,/);
 });
+
+test('expected renewals that would land on a closed week show on the next open week', async () => {
+  await freshDb();
+  const { expectedFor } = require('../../lib/expected');
+  const { query } = require('../../db/client');
+  await query(`INSERT INTO subscriptions (stripe_subscription_id, status, customer_name, customer_email, loaves, cadence, delivery_method, next_renewal_at)
+               VALUES ('sub_x', 'active', 'Eo', 'eo@example.com', 1, 'biweekly', 'local_delivery', '2026-12-21T00:24:37Z')`);
+  assert.equal((await expectedFor('2026-12-24')).length, 1, 'open week: shows on Dec 24');
+  await weeks.setClosed('2026-12-24', true);
+  assert.equal((await expectedFor('2026-12-24')).length, 0);
+  assert.equal((await expectedFor('2026-12-31')).length, 1, 'rolls to Dec 31');
+});
