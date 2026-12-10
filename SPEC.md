@@ -725,6 +725,11 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-10: Notice emails open "Fellow bread lovers," (not the customer's
+  name). A named greeting can be set per address in the `notice_greetings`
+  setting (used for Mendel: "Becca"). Bullet lines ("- ") and line breaks in
+  the message now render properly in the email.
+
 - 2026-12-10: The notice to all subscribers (9d) also goes to standing-order
   customers who have an email on file (not paused, not ended), deduped by
   email. They have no Stripe subscription, so the optional pause never

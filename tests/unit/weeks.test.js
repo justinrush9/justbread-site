@@ -123,3 +123,13 @@ test('notice recipients include standing orders with an email, deduped, not paus
   assert.deepEqual(list.map((r) => r.customer_email.toLowerCase()), ['rebeccam@callmendel.com']);
   assert.equal(list[0].stripe_subscription_id, null);
 });
+
+test('notice email: generic greeting, named greeting, bullets and line breaks render', async () => {
+  const tpl = require('../../lib/emailTemplates');
+  const body = '1. Holiday schedule\nI will be away.\n- Dec 17: last delivery\n- Dec 24: none\n\nQuestions? Reply.';
+  const g = tpl.broadcast('S', body, null);
+  assert.match(g.text, /^Fellow bread lovers,/);
+  assert.match(g.html, /<p>1\. Holiday schedule<br>I will be away\.<\/p>/);
+  assert.match(g.html, /<ul[^>]*><li>Dec 17: last delivery<\/li><li>Dec 24: none<\/li><\/ul>/);
+  assert.match(tpl.broadcast('S', body, 'Becca Mendel').text, /^Hi Becca,/);
+});
