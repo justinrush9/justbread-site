@@ -106,3 +106,20 @@ test('closed week: orders and renewals roll to the next open week; standing orde
   assert.equal((await so.entriesFor('2026-12-24')).length, 1, 'reopened');
   await assert.rejects(() => weeks.setClosed('2026-12-23', true), /Thursday/);
 });
+
+// SPEC.md 9d: standing-order customers with an email are on the notice list.
+test('notice recipients include standing orders with an email, deduped, not paused', async () => {
+  await freshDb();
+  const so = require('../../lib/standingOrders');
+  const { recipients } = require('../../lib/broadcast');
+  const { query } = require('../../db/client');
+  const addr = { line1: '1 Main St', city: 'Geneva', state: 'IL', postal_code: '60134' };
+  const base = { loaves: 2, delivery_method: 'local_delivery', address: addr, frequency: 'weekly', start_date: '2026-12-10' };
+  await so.create({ ...base, name: 'Mendel', email: 'Rebeccam@callmendel.com' });
+  await so.create({ ...base, name: 'No Email' });
+  const p = await so.create({ ...base, name: 'Paused', email: 'p@example.com' });
+  await query('UPDATE standing_orders SET paused = true WHERE id = $1', [p.id]);
+  const list = await recipients();
+  assert.deepEqual(list.map((r) => r.customer_email.toLowerCase()), ['rebeccam@callmendel.com']);
+  assert.equal(list[0].stripe_subscription_id, null);
+});
