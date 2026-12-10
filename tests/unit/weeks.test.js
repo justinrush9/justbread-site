@@ -145,3 +145,17 @@ test('expected renewals that would land on a closed week show on the next open w
   assert.equal((await expectedFor('2026-12-24')).length, 0);
   assert.equal((await expectedFor('2026-12-31')).length, 1, 'rolls to Dec 31');
 });
+
+test('HHS code: off Jay\'s route, address on his screens only, free delivery', async () => {
+  const dc = require('../../lib/deliveryCodes');
+  const { confirmation } = require('../../lib/emailTemplates');
+  const hhs = dc.lookupDeliveryCode('hhs');
+  assert.equal(hhs.code, 'HHS');
+  assert.match(hhs.label, /1900 Hassell Rd, Hoffman Estates, IL 60169/);
+  assert.equal(dc.isOffRoute({ kind: 'pickup', label: hhs.label }), true);
+  assert.equal(dc.isOffRoute({ kind: 'pickup', label: dc.DELIVERY_CODES.RGD.label }), false);
+  assert.equal(dc.isOffRoute({ kind: 'local_delivery', label: hhs.label }), false);
+  const e = confirmation({ customer_name: 'Sharon', loaves: 2, delivery_method: 'pickup', pickup_location: hhs.label, fulfillment_date: '2026-12-17', order_type: 'onetime' });
+  assert.doesNotMatch(e.text, /Hassell|employee/, 'customer email shows only the name');
+  assert.match(e.text, /Hoffman Estates Health & Human Services/);
+});

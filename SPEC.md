@@ -725,6 +725,13 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-10: Checkout code HHS (Hoffman Estates Health & Human Services) now
+  carries the delivery address, 1900 Hassell Rd, Hoffman Estates, IL 60169,
+  and is marked off-route: an employee picks the bread up at Jay's and takes it
+  there. It shows on the Sheet as a pickup point (address in the label, for
+  Jay's screens only; customer emails drop it) but is never a stop on Jay's
+  drive or route. Orders already placed under the old HHS label keep that label.
+
 - 2026-12-10: Expected renewals that would land on a closed week (7g) show on
   the next open week instead (the lookup window is 15 days, not 8). Alerts
   gets `notice_one`: send a notice to one address with its own wording.
