@@ -38,7 +38,7 @@ function fakeGoogle(reverse = true) {
 
 const positions = async (db) => (await db.query('SELECT stop_key, route_position FROM stops WHERE fulfillment_date=$1 ORDER BY route_position', [T])).rows;
 
-test('optimizes once, from home to home, through local stops and pickup points but not UPS', async () => {
+test('optimizes once, from home to home, through local stops, pickup points and the UPS drop-off', async () => {
   const db = await freshDb();
   await seed(db);
   await settings.set('home_address', '1 Home Rd, Geneva, IL 60134');
@@ -50,11 +50,12 @@ test('optimizes once, from home to home, through local stops and pickup points b
   assert.equal(b.origin.address, '1 Home Rd, Geneva, IL 60134');
   assert.equal(b.destination.address, b.origin.address);
   assert.equal(b.optimizeWaypointOrder, true);
-  assert.equal(b.intermediates.length, 4, '3 houses + 1 pickup point, no shipping stop');
-  assert.ok(!b.intermediates.some((i) => /1 A/.test(i.address)));
+  assert.equal(b.intermediates.length, 5, '3 houses + 1 pickup point + the UPS drop-off');
+  assert.ok(b.intermediates.some((i) => /902 S Randall Rd/.test(i.address)), 'UPS drop-off address');
+  assert.ok(!b.intermediates.some((i) => /1 A/.test(i.address)), 'a shipped customer address is never a stop');
   assert.equal(g.calls[0].headers['X-Goog-Api-Key'], 'k');
   assert.match(r.notice, /About 30 min, 10 mi/);
-  assert.equal((await positions(db)).length, 4);
+  assert.equal((await positions(db)).length, 5);
 
   // Unchanged stops: no second call, even if asked to "optimize" again.
   await route.computeRoute(T, { fetchImpl: g.fetchImpl, apiKey: 'k', today: TODAY });
@@ -142,11 +143,11 @@ test('hand off: off the route, no email; re-plan from the phone covers only what
   const emailsSent = (await db.query(`SELECT count(*)::int AS n FROM emails_sent WHERE email_type='delivered'`)).rows[0].n;
 
   const r = await route.replanFromHere(T, { lat: 41.88, lng: -88.31 }, { fetchImpl: g.fetchImpl, apiKey: 'k', today: TODAY });
-  assert.equal(r.replanned, 2, '5 stops - 1 delivered - 2 with helper');
+  assert.equal(r.replanned, 3, '6 stops (incl. UPS) - 1 delivered - 2 with helper');
   const call = g.calls.at(-1).body;
   assert.deepEqual(call.origin, { location: { latLng: { latitude: 41.88, longitude: -88.31 } } });
   assert.equal(call.destination.address, '1 Home Rd, Geneva, IL 60134');
-  assert.equal(call.intermediates.length, 2);
+  assert.equal(call.intermediates.length, 3);
   const after = (await db.query('SELECT stop_key FROM stops WHERE fulfillment_date=$1 ORDER BY route_position', [T])).rows.map((x) => x.stop_key);
   assert.deepEqual(after.slice(0, 3), stops.slice(0, 3), 'done and handed-off stops stay first');
   assert.equal((await db.query(`SELECT count(*)::int AS n FROM emails_sent WHERE email_type='delivered'`)).rows[0].n, emailsSent, 'hand-off sends no email');

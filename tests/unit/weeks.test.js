@@ -159,3 +159,11 @@ test('HHS code: off Jay\'s route, address on his screens only, free delivery', a
   assert.doesNotMatch(e.text, /Hassell|employee/, 'customer email shows only the name');
   assert.match(e.text, /Hoffman Estates Health & Human Services/);
 });
+
+test('UPS drop-off is a drive stop with its own address; off-route pickups are not', async () => {
+  const dc = require('../../lib/deliveryCodes');
+  assert.equal(dc.isDriveStop({ kind: 'shipping', label: dc.UPS_STOP.label }), true);
+  assert.equal(dc.isDriveStop({ kind: 'local_delivery' }), true);
+  assert.equal(dc.isDriveStop({ kind: 'pickup', label: dc.DELIVERY_CODES.HHS.label }), false);
+  assert.match(dc.pickupAddressMap({})[dc.UPS_STOP.label], /902 S Randall Rd/);
+});

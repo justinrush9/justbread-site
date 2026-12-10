@@ -190,7 +190,7 @@
       out.push(el('div', { class: 'card current', id: 'current' },
         el('div', { class: 'label' }, `Stop ${nextIdx + 1} of ${ordered.length}`),
         el('h2', {}, s.title),
-        el('div', { class: 'qty' }, `${s.loaves} loa${s.loaves === 1 ? 'f' : 'ves'}`, s.kind === 'pickup' ? el('span', { class: 'muted', style: 'font-weight:400' }, ' · pickup point') : null),
+        el('div', { class: 'qty' }, `${s.loaves} loa${s.loaves === 1 ? 'f' : 'ves'}`, s.kind === 'pickup' ? el('span', { class: 'muted', style: 'font-weight:400' }, ' · pickup point') : s.kind === 'shipping' ? el('span', { class: 'muted', style: 'font-weight:400' }, ' · UPS drop-off') : null),
         el('div', { class: 'row' },
           el('a', { class: 'btn primary', href: navUrl(s.query) }, '🧭 Navigate'),
           el('button', { class: 'btn go', onclick: () => deliveredNext(s, after) }, after ? '✓ Delivered, next stop' : '✓ Delivered, go home'))));
@@ -209,7 +209,7 @@
       return el('li', { class: `stop${s.delivered_at ? ' done' : ''}${helper ? ' helper' : ''}${i === nextIdx ? ' next' : ''}` },
         el('div', { class: 'num' }, s.delivered_at ? '✓' : helper ? '🤝' : i + 1),
         el('div', { class: 'info' }, el('b', {}, s.title),
-          el('small', {}, `${s.loaves} loa${s.loaves === 1 ? 'f' : 'ves'}${s.kind === 'pickup' ? ' · pickup' : ''}`),
+          el('small', {}, `${s.loaves} loa${s.loaves === 1 ? 'f' : 'ves'}${s.kind === 'pickup' ? ' · pickup' : s.kind === 'shipping' ? ' · UPS' : ''}`),
           helper ? el('div', { class: 'helper-tag' }, 'With helper') : null),
         s.delivered_at ? el('span', { class: 'ph' }) : el('button', { class: 'btn', onclick: () => handoff(s, !s.handed_off_at), 'aria-label': helper ? 'Take back from helper' : 'Hand off to helper' }, helper ? 'Undo' : '🤝'),
         helper ? el('span', { class: 'ph' }) : el('a', { class: 'btn', href: navUrl(s.query), 'aria-label': 'Navigate' }, '🧭'),

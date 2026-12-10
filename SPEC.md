@@ -725,6 +725,11 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-10: The UPS drop-off (902 S Randall Rd Ste C, St. Charles, IL 60174)
+  is a stop on the Route whenever anything shipped that week, placed and
+  optimized with the houses and pickup points. Ticking it delivered marks all
+  shipped orders shipped (the same tick as the Sheet's Shipped group).
+
 - 2026-12-10: Checkout code HHS (Hoffman Estates Health & Human Services) now
   carries the delivery address, 1900 Hassell Rd, Hoffman Estates, IL 60169,
   and is marked off-route: an employee picks the bread up at Jay's and takes it
