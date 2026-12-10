@@ -77,3 +77,32 @@ test('production schedule shifts a day earlier and says so', async () => {
   const after = await plan.planFor(THU);
   assert.equal(after.changes[0].label, 'Tuesday dough mix');
 });
+
+// SPEC.md 7g: closed weeks (Christmas).
+test('closed week: orders and renewals roll to the next open week; standing orders skip it', async () => {
+  await freshDb();
+  const so = require('../../lib/standingOrders');
+  await weeks.setClosed('2026-12-24', true);
+  await weeks.setDeliveryDate('2026-12-31', '2026-12-30');
+  assert.equal(await weeks.isClosed('2026-12-24'), true);
+
+  // Dec 15 Tue noon is the Dec 17 cutoff; a later order would be Dec 24, which is closed -> Dec 31 (delivers Wed Dec 30).
+  assert.equal(await weeks.applyMovedCutoff(new Date('2026-12-15T17:00:00Z'), '2026-12-17'), '2026-12-17'); // Tue 11 AM
+  assert.equal(await weeks.applyMovedCutoff(new Date('2026-12-15T18:30:00Z'), '2026-12-24'), '2026-12-31'); // Tue 12:30 PM
+  assert.equal(await weeks.deliveryDateFor('2026-12-31'), '2026-12-30');
+  // The Dec 31 week has its own earlier cutoff (Mon Dec 28 noon): after it, Jan 7.
+  assert.equal(await weeks.applyMovedCutoff(new Date('2026-12-28T19:00:00Z'), '2026-12-31'), '2027-01-07');
+  // Renewals: skipClosed only.
+  assert.equal(await weeks.skipClosed('2026-12-24'), '2026-12-31');
+  assert.equal(await weeks.skipClosed('2026-12-17'), '2026-12-17');
+
+  const addr = { line1: '1 Main St', city: 'Geneva', state: 'IL', postal_code: '60134' };
+  await so.create({ name: 'Barter', loaves: 2, delivery_method: 'local_delivery', address: addr, frequency: 'weekly', start_date: '2026-12-10' });
+  assert.equal((await so.entriesFor('2026-12-17')).length, 1);
+  assert.equal((await so.entriesFor('2026-12-24')).length, 0, 'closed week has no standing orders');
+  assert.equal((await so.entriesFor('2026-12-31')).length, 1);
+
+  await weeks.setClosed('2026-12-24', false);
+  assert.equal((await so.entriesFor('2026-12-24')).length, 1, 'reopened');
+  await assert.rejects(() => weeks.setClosed('2026-12-23', true), /Thursday/);
+});
