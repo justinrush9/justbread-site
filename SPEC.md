@@ -496,8 +496,10 @@ orders**, instead of Jay typing loaf counts in by hand.
   has a "Split the dough into 1 to 6 mixes" choice. Every mix is the same
   recipe: loaves per mix = `ceil(total / mixes)`, so the batches make up to
   `mixes - 1` loaves over the week's count (57 loaves in 2 -> two mixes of 29 =
-  58, one over). It shows the per-mix flour, water, salt and starter in grams
-  and the all-mixes total, using the same editable per-loaf grams. If extra
+  58, one over). Each mix shows flour in bags and water in gallons with the
+  leftover grams, worded like the week's supply list ("2 bags (1 bag +
+  4,710g)"), plus salt and starter in grams; there is no all-mixes total.
+  It uses the same editable per-loaf grams. If extra
   mixes would be empty, the mix count drops. Display only: times, starter
   feeds and the supply list still run on the week's count. The choice is
   remembered per browser.
@@ -733,6 +735,9 @@ Date, service (`google_routes`), count. Unique on (date, service). Backs
 the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
+
+- 2026-12-28: Dough split shows each mix's flour and water as bags and gallons
+  plus leftover grams (like the supply list) instead of an all-mixes grams total.
 
 - 2026-12-28: Holiday banner now hides itself at midnight Central starting Thu
   Dec 31 2026 (was Jan 1 2027), right after the Wed Dec 30 deliveries.

@@ -32,10 +32,6 @@
     td { padding: 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
     td:last-child { text-align: right; font-weight: 700; white-space: nowrap; padding-left: 10px; }
     tr.hi td { color: var(--yellow); }
-    table.split td { display: block; border: 0; text-align: left; padding: 2px 0; white-space: normal; padding-left: 0; }
-    table.split tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--border); }
-    table.split td:first-child { font-weight: 700; }
-    table.split td:last-child { font-weight: 400; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--near); font-weight: 700; cursor: pointer; margin-top: 10px; }
     .btn.primary { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
     .done { color: var(--green); font-weight: 700; margin-top: 8px; }
@@ -120,6 +116,15 @@
   const splitPlan = (total, n) => { let k = Math.max(1, Math.min(n, total)); const per = () => Math.ceil(total / k); while (k > 1 && (k - 1) * per() >= total) k--; return { k, per: per() }; };
   const g = (v) => `${Math.round(v).toLocaleString('en-US')}g`;
 
+  // Same wording as the supplies list above: "2 bags (1 bag + 4,710g)".
+  function supply(totalG, unitG, name) {
+    const full = Math.floor(totalG / unitG); const rem = Math.round(totalG % unitG); const tot = Math.ceil(totalG / unitG);
+    const pl = (n) => `${n} ${name}${n !== 1 ? 's' : ''}`;
+    if (rem === 0) return `${pl(tot)} (exact)`;
+    if (full === 0) return `${pl(tot)} (${rem.toLocaleString('en-US')}g)`;
+    return `${pl(tot)} (${pl(full)} + ${rem.toLocaleString('en-US')}g)`;
+  }
+
   function splitCard(p, wedLoaves) {
     const { k, per } = splitPlan(wedLoaves, splitN());
     const ctl = el('div', { class: 'row no-print' },
@@ -127,13 +132,16 @@
       el('select', { onchange: (e) => { store.set('jb.split', e.target.value); render(p); } },
         [1, 2, 3, 4, 5, 6].map((n) => { const o = el('option', { value: n }, n === 1 ? '1 mix (whole batch)' : `${n} identical mixes`); if (n === splitN()) o.selected = true; return o; })));
     if (!consts || k < 2) return [ctl];
-    const amounts = (l) => `${g(l * consts.flour_g)} flour · ${g(l * consts.water_g)} water · ${g(l * consts.salt_g)} salt · ${g(l * consts.starter_g)} starter`;
-    const made = per * k; const extra = made - wedLoaves;
-    const rows = [
-      [`Each mix · ${per} loaves (make it ${k} times)`, amounts(per)],
-      [`All ${k} mixes · ${made} loaves${extra ? ` (${extra} over the ${wedLoaves} needed)` : ''}`, amounts(made)],
-    ];
-    return [ctl, el('table', { class: 'split' }, rows.map(([a, b], i) => el('tr', { class: i === 1 ? 'hi' : '' }, el('td', {}, a), el('td', {}, b))))];
+    const extra = per * k - wedLoaves;
+    return [ctl,
+      el('h3', { style: 'margin-top:10px' }, `Each mix · ${per} loaves (make it ${k} times)`),
+      table([
+        ['Flour', supply(per * consts.flour_g, consts.bag_g || 5440, 'bag')],
+        ['Water', supply(per * consts.water_g, consts.gallon_g || 3780, 'gallon')],
+        ['Salt', g(per * consts.salt_g)],
+        ['Starter', g(per * consts.starter_g)],
+      ]),
+      el('div', { class: 'muted', style: 'margin-top:6px' }, `${k} mixes = ${per * k} loaves${extra ? `, ${extra} over the ${wedLoaves} needed` : ''}.`)];
   }
 
   async function load() {
