@@ -734,11 +734,14 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-28: Holiday banner now hides itself at midnight Central starting Thu
+  Dec 31 2026 (was Jan 1 2027), right after the Wed Dec 30 deliveries.
+
 - 2026-12-28: Customer-facing copy now states the cutoff. The order page says
   orders placed by noon Tuesday go out that Thursday and later ones the
   following Thursday (core rule 4). The order-confirmed page no longer says
   "this Thursday" or "no other confirmation email"; it points to the emailed
-  delivery date. The holiday banner (auto-removes Jan 1 2027) now reads: New
+  delivery date. The holiday banner (auto-removes Thu Dec 31 2026 at midnight Central, the day after New Year's week deliveries) now reads: New
   Year's week delivers Wed Dec 30, order by noon Tue Dec 29, later orders go
   Thu Jan 7.
 
