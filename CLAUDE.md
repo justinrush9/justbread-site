@@ -351,7 +351,7 @@ other sub is classic. The move-to-Monday tool and skip controls were only
 test-clocked in classic mode: run the flexible case on test clocks before
 moving or skipping this sub.
 
-Also still paused (not legacy, Jay's call): Judy Aldana sub_1S9PxzJVnPyvSLMUVsCNgZQ4 ($22/mo).
+Judy Aldana's old $22/mo sub (sub_1S9PxzJVnPyvSLMUVsCNgZQ4) was cancelled Dec 18 2026 (no final invoice, no proration); she is on an active every-other-week sub instead. No monthly billing subs going forward.
 
 ## Outstanding / Future Work
 - **REMIND JAY: Fix OneDrive Documents redirection.** OneDrive is hijacking the Documents folder. The repo lives at the literal `C:\Users\justi\Documents\justbread-site`, but File Explorer's "Documents" shortcut may point to `C:\Users\justi\OneDrive\Documents`, so the folder appears missing in the file browser. Jay wants to stop OneDrive from taking over Documents. (Raised June 15, 2026.)
