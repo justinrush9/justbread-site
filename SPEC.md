@@ -734,6 +734,14 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-28: Customer-facing copy now states the cutoff. The order page says
+  orders placed by noon Tuesday go out that Thursday and later ones the
+  following Thursday (core rule 4). The order-confirmed page no longer says
+  "this Thursday" or "no other confirmation email"; it points to the emailed
+  delivery date. The holiday banner (auto-removes Jan 1 2027) now reads: New
+  Year's week delivers Wed Dec 30, order by noon Tue Dec 29, later orders go
+  Thu Jan 7.
+
 - 2026-12-28: Schedule (9b): added the dough split. Jay mixes the week's dough
   as 2 or more identical smaller batches, so the Wednesday card shows one
   per-mix recipe (loaves rounded up) and the all-mixes total. Display only.
