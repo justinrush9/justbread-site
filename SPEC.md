@@ -492,6 +492,15 @@ orders**, instead of Jay typing loaf counts in by hand.
   rest, preshape, shape, into fridge), bake timeline (oven on, each batch of
   4 in, packaging, done), and a shopping/supply list (flour bags, water
   gallons, salt boxes, starter grams).
+- **Split the dough into identical mixes (Dec 2026):** the Wednesday dough card
+  has a "Split the dough into 1 to 6 mixes" choice. Every mix is the same
+  recipe: loaves per mix = `ceil(total / mixes)`, so the batches make up to
+  `mixes - 1` loaves over the week's count (57 loaves in 2 -> two mixes of 29 =
+  58, one over). It shows the per-mix flour, water, salt and starter in grams
+  and the all-mixes total, using the same editable per-loaf grams. If extra
+  mixes would be empty, the mix count drops. Display only: times, starter
+  feeds and the supply list still run on the week's count. The choice is
+  remembered per browser.
 - **All recipe and timing math is ported unchanged** from the desktop app:
   125g starter, 350g flour, 243g water, 12g salt per loaf; batches of 4;
   dough steps and oven timings as in the current constants; dough into the
@@ -724,6 +733,10 @@ Date, service (`google_routes`), count. Unique on (date, service). Backs
 the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
+
+- 2026-12-28: Schedule (9b): added the dough split. Jay mixes the week's dough
+  as 2 or more identical smaller batches, so the Wednesday card shows one
+  per-mix recipe (loaves rounded up) and the all-mixes total. Display only.
 
 - 2026-12-10: The UPS drop-off (902 S Randall Rd Ste C, St. Charles, IL 60174)
   is a stop on the Route whenever anything shipped that week, placed and

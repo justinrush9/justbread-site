@@ -32,6 +32,10 @@
     td { padding: 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
     td:last-child { text-align: right; font-weight: 700; white-space: nowrap; padding-left: 10px; }
     tr.hi td { color: var(--yellow); }
+    table.split td { display: block; border: 0; text-align: left; padding: 2px 0; white-space: normal; padding-left: 0; }
+    table.split tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    table.split td:first-child { font-weight: 700; }
+    table.split td:last-child { font-weight: 400; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--near); font-weight: 700; cursor: pointer; margin-top: 10px; }
     .btn.primary { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
     .done { color: var(--green); font-weight: 700; margin-top: 8px; }
@@ -109,8 +113,35 @@
     try { render(await api('', { date: thursday, ...body })); } catch (e) { alert(e.message); }
   }
 
+  // Dough split (this browser only): mix the week's dough in N smaller batches.
+  let consts = null;
+  const splitN = () => { const n = Number(store.get('jb.split')); return n >= 1 && n <= 6 ? Math.floor(n) : 1; };
+  // Identical mixes: each is ceil(total / n) loaves, so the batches run one or a few loaves over.
+  const splitPlan = (total, n) => { let k = Math.max(1, Math.min(n, total)); const per = () => Math.ceil(total / k); while (k > 1 && (k - 1) * per() >= total) k--; return { k, per: per() }; };
+  const g = (v) => `${Math.round(v).toLocaleString('en-US')}g`;
+
+  function splitCard(p, wedLoaves) {
+    const { k, per } = splitPlan(wedLoaves, splitN());
+    const ctl = el('div', { class: 'row no-print' },
+      el('span', {}, 'Split the dough into'),
+      el('select', { onchange: (e) => { store.set('jb.split', e.target.value); render(p); } },
+        [1, 2, 3, 4, 5, 6].map((n) => { const o = el('option', { value: n }, n === 1 ? '1 mix (whole batch)' : `${n} identical mixes`); if (n === splitN()) o.selected = true; return o; })));
+    if (!consts || k < 2) return [ctl];
+    const amounts = (l) => `${g(l * consts.flour_g)} flour · ${g(l * consts.water_g)} water · ${g(l * consts.salt_g)} salt · ${g(l * consts.starter_g)} starter`;
+    const made = per * k; const extra = made - wedLoaves;
+    const rows = [
+      [`Each mix · ${per} loaves (make it ${k} times)`, amounts(per)],
+      [`All ${k} mixes · ${made} loaves${extra ? ` (${extra} over the ${wedLoaves} needed)` : ''}`, amounts(made)],
+    ];
+    return [ctl, el('table', { class: 'split' }, rows.map(([a, b], i) => el('tr', { class: i === 1 ? 'hi' : '' }, el('td', {}, a), el('td', {}, b))))];
+  }
+
   async function load() {
-    try { render(await api(`?date=${thursday}`)); } catch (e) { $('#out').replaceChildren(el('p', { class: 'muted' }, e.message)); }
+    try {
+      const [p, c] = await Promise.all([api(`?date=${thursday}`), consts ? Promise.resolve({ constants: consts }) : api('?settings=1').catch(() => ({}))]);
+      if (c.constants) consts = c.constants;
+      render(p);
+    } catch (e) { $('#out').replaceChildren(el('p', { class: 'muted' }, e.message)); }
   }
 
   function render(p) {
@@ -168,6 +199,7 @@
     out.push(el('div', { class: 'card' },
       el('h3', {}, `Start ${wed.start}`),
       table([['Flour', wed.flour], ['Water', wed.water], ['Salt', wed.salt], ['Starter', wed.starter]]),
+      splitCard(p, s.loaves),
       el('div', { style: 'height:8px' }),
       table(wed.steps.map(([n, t]) => [n, t, n === '-> Fridge'])),
       stepButton(p, 'mix', 'I started the mix')));
