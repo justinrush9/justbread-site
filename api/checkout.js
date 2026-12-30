@@ -30,6 +30,7 @@
 
 const { PRICES } = require('../lib/prices');
 const { lookupDeliveryCode } = require('../lib/deliveryCodes');
+const { cleanDeliveryNotes } = require('../lib/deliveryNotes');
 
 // ── ZIP → ZONE (mirrors the front-end zip checker exactly) ────────────────────
 const LOCAL_ZIPS = new Set(['60134', '60174', '60175', '60510']);
@@ -77,7 +78,7 @@ module.exports = async function handler(req, res) {
   }
 
   // ── Parse & validate ────────────────────────────────────────────
-  const { zip, loaves, mode, cadence, addons = [], deliveryCode } = req.body || {};
+  const { zip, loaves, mode, cadence, addons = [], deliveryCode, deliveryNotes } = req.body || {};
   const deliveryOverride = lookupDeliveryCode(deliveryCode);
 
   if (!zip || !loaves || !mode) {
@@ -106,6 +107,10 @@ module.exports = async function handler(req, res) {
   if (!zone) {
     return res.status(400).json({ error: 'Sorry, we don\'t deliver to that ZIP code yet.' });
   }
+
+  // Delivery notes only make sense for a local delivery to the customer's own
+  // address (not a pickup drop point, not UPS).
+  const notes = zone === 'local' && !deliveryOverride ? cleanDeliveryNotes(deliveryNotes) : '';
 
   // ── Build Stripe line items ──────────────────────────────────────
   const { stripe } = require('../lib/stripeClient');
@@ -191,6 +196,7 @@ module.exports = async function handler(req, res) {
         loaves:  String(loavesInt),
         mode,
         cadence: cadence || 'onetime',
+        ...(notes && { delivery_notes: notes }),
         ...(deliveryOverride && {
           delivery_code: deliveryOverride.code,
           delivery_override: deliveryOverride.label,
@@ -205,6 +211,7 @@ module.exports = async function handler(req, res) {
       sessionParams.subscription_data = {
         metadata: {
           zip, zone, loaves: String(loavesInt), cadence,
+          ...(notes && { delivery_notes: notes }),
           ...(deliveryOverride && {
             delivery_code: deliveryOverride.code,
             delivery_override: deliveryOverride.label,

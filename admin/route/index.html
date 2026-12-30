@@ -53,6 +53,7 @@
     .cols .labels { display: flex; gap: 10px; padding-right: 13px; }
     .cols .labels span { width: 50px; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #e6e6e6; }
     h3 { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--yellow); margin: 20px 0 8px; }
+  .dnote { margin-top: 6px; color: var(--yellow); font-weight: 700; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -190,6 +191,7 @@
       out.push(el('div', { class: 'card current', id: 'current' },
         el('div', { class: 'label' }, `Stop ${nextIdx + 1} of ${ordered.length}`),
         el('h2', {}, s.title),
+        (s.notes || []).map((n) => el('div', { class: 'dnote' }, `📝 ${n}`)),
         el('div', { class: 'qty' }, `${s.loaves} loa${s.loaves === 1 ? 'f' : 'ves'}`, s.kind === 'pickup' ? el('span', { class: 'muted', style: 'font-weight:400' }, ' · pickup point') : s.kind === 'shipping' ? el('span', { class: 'muted', style: 'font-weight:400' }, ' · UPS drop-off') : null),
         el('div', { class: 'row' },
           el('a', { class: 'btn primary', href: navUrl(s.query) }, '🧭 Navigate'),
@@ -210,6 +212,7 @@
         el('div', { class: 'num' }, s.delivered_at ? '✓' : helper ? '🤝' : i + 1),
         el('div', { class: 'info' }, el('b', {}, s.title),
           el('small', {}, `${s.loaves} loa${s.loaves === 1 ? 'f' : 'ves'}${s.kind === 'pickup' ? ' · pickup' : s.kind === 'shipping' ? ' · UPS' : ''}`),
+          (s.notes || []).map((n) => el('div', { class: 'dnote' }, `📝 ${n}`)),
           helper ? el('div', { class: 'helper-tag' }, 'With helper') : null),
         s.delivered_at ? el('span', { class: 'ph' }) : el('button', { class: 'btn', onclick: () => handoff(s, !s.handed_off_at), 'aria-label': helper ? 'Take back from helper' : 'Hand off to helper' }, helper ? 'Undo' : '🤝'),
         helper ? el('span', { class: 'ph' }) : el('a', { class: 'btn', href: navUrl(s.query), 'aria-label': 'Navigate' }, '🧭'),

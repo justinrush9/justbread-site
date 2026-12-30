@@ -736,6 +736,16 @@ the app's own 150/day cap and the monthly usage line.
 
 ## 13. Change log
 
+- 2026-12-30: Delivery notes (new 9f-style customer field). Local-delivery
+  customers (not pickup codes, not UPS) can type an optional note on the order
+  page, up to 300 characters ("buzzer 2S, leave at door"). It rides on the
+  Stripe metadata (`delivery_notes`, on the session and the subscription), so
+  every renewal order gets it too, and it lands in `orders.note`. The Sheet
+  already shows `note` on each entry (Jay can still edit it per order); the
+  Route shows it on the stop card and in the stop list. No phone number is
+  collected (Jay has never needed one). Existing subscribers have no note
+  until Jay adds one in the Sheet.
+
 - 2026-12-28: Dough split shows each mix's flour and water as bags and gallons
   plus leftover grams (like the supply list) instead of an all-mixes grams total.
 

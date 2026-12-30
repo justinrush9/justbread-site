@@ -476,6 +476,11 @@
       </div>
     </div>
 
+    <div class="jb-row" id="notes-row" style="margin-bottom: 16px; display:none;">
+      <label for="delivery-notes" style="display:block;font-family:Arial,sans-serif;font-size:13px;color:var(--muted);margin-bottom:6px;">Delivery notes (optional): door code, buzzer, where to leave it</label>
+      <textarea id="delivery-notes" maxlength="300" rows="2" placeholder="e.g. Apt 2S, buzzer 2S, leave at the door" style="width:100%;background:var(--near);border:1.5px solid var(--mid);border-radius:3px;color:var(--white);font-family:Arial,sans-serif;font-size:14px;padding:10px;resize:vertical;"></textarea>
+    </div>
+
     <button class="jb-cta" id="checkout-btn" type="button">Checkout →</button>
     <div class="jb-error" id="order-error" role="alert" aria-live="polite"></div>
     <div id="delivery-info" class="jb-delivery-info"></div>
@@ -568,7 +573,14 @@
     }).join('');
   }
 
+  function updateNotesField() {
+    var row = document.getElementById('notes-row');
+    var ci = document.getElementById('delivery-code-input');
+    if (row) row.style.display = (!isIL && !(ci && ci.value.trim())) ? 'block' : 'none';
+  }
+
   function updateNote() {
+    updateNotesField();
     if (isIL) {
       noteEl.textContent = 'Ships Thursday via UPS Ground · most customers receive Friday.';
     } else {
@@ -629,6 +641,7 @@
   var codeToggleBtn = document.getElementById('code-toggle-btn');
   var codeInputRow  = document.getElementById('code-input-row');
   var codeInput     = document.getElementById('delivery-code-input');
+  codeInput.addEventListener('input', updateNotesField);
   codeToggleBtn.addEventListener('click', function() {
     var showing = codeInputRow.classList.toggle('jb-hidden') === false;
     if (showing) codeInput.focus();
@@ -646,6 +659,8 @@
     if (!isOT) payload.cadence = getActiveCadence();
     var codeVal = codeInput.value.trim();
     if (codeVal) payload.deliveryCode = codeVal;
+    var notesVal = document.getElementById('delivery-notes').value.trim();
+    if (notesVal && !isIL && !codeVal) payload.deliveryNotes = notesVal;
     fetch(CHECKOUT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
