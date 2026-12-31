@@ -11,6 +11,18 @@
       "includeFiles": "db/schema.sql"
     }
   },
+  "redirects": [
+    {
+      "source": "/review",
+      "destination": "https://search.google.com/local/writereview?placeid=ChIJ4aE1yRQGzksRwO60EWpJVRY",
+      "permanent": false
+    },
+    {
+      "source": "/review/",
+      "destination": "https://search.google.com/local/writereview?placeid=ChIJ4aE1yRQGzksRwO60EWpJVRY",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(bake-sheet|login|migrate|move-to-monday|order-edit|orders|production|standing-orders|stops|subscription-control|route|alerts|email-prefs|referral)",

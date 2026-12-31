@@ -144,6 +144,11 @@ localOnetime: price_1TgVeRJVnPyvSLMUK2e4GsPX
 - Added `pageshow` event listener to reset button state when user hits Back from Stripe
 - Applied to `order/index.html`
 
+### Google review link (Dec 31 2026)
+- `/review` redirects to the Google review form (`redirects` in `vercel.json`).
+  It is meant for the printed insert cards, so never remove or rename it; change
+  only the destination.
+
 ### Zip Routing
 - Homepage has zip checker; passes zip via URL param (`?zip=XXXXX`) and sessionStorage
 - Order page reads zip from URL or sessionStorage
